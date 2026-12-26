@@ -1,0 +1,65 @@
+# The whole app on one computer: npm run setup, docker compose up --build, docker compose run --rm seed
+name: tessaly
+
+x-api-environment: &api-environment
+  NODE_ENV: ${NODE_ENV:-development}
+  MONGODB_URI: mongodb://db:27017/tessaly?replicaSet=rs0
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Run "npm run setup" first, or copy .env.example to .env and fill it in}
+  APP_URL: ${APP_URL:-http://localhost:8080}
+  # nginx stands in front of the API. Add one for each further proxy.
+  TRUST_PROXY: ${TRUST_PROXY:-1}
+  BILLING_DRIVER: ${BILLING_DRIVER:-sandbox}
+  SHOW_EMAIL_LINKS: ${SHOW_EMAIL_LINKS:-true}
+  STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  MAIL_FROM: ${MAIL_FROM:-Tessaly <no-reply@example.com>}
+
+services:
+  db:
+    image: mongo:8.0
+    # Transactions need a replica set. This one has a single member.
+    command: ['mongod', '--replSet', 'rs0', '--bind_ip_all']
+    # Without a password, so it is reachable from this computer only. Use Atlas on a server.
+    ports: ['127.0.0.1:${MONGO_PORT:-27017}:27017']
+    volumes:
+      - data:/data/db
+    healthcheck:
+      # Sets up the replica set the first time, and is healthy once the member accepts writes.
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'try { rs.status() } catch { rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "db:27017" }] }) }; if (!db.hello().isWritablePrimary) quit(1)']
+      interval: 5s
+      timeout: 10s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    environment: *api-environment
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports: ['${WEB_PORT:-8080}:8080']
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  # Adds the demo data to an empty database: docker compose run --rm seed
+  seed:
+    build: { context: ./backend, target: build }
+    profiles: [tools]
+    command: ['npx', 'tsx', 'src/seed/run.ts']
+    environment:
+      <<: *api-environment
+      NODE_ENV: development
+      SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  data:

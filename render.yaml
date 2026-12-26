@@ -1,0 +1,32 @@
+# Render Blueprint for the API. docs/DEPLOYMENT.md explains each step.
+services:
+  - type: web
+    name: tessaly-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGODB_URI # MongoDB Atlas
+        sync: false
+      - key: APP_URL # https://your-app.vercel.app
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: TRUST_PROXY # Vercel and Render
+        value: '2'
+      - key: BILLING_DRIVER
+        value: stripe
+      - key: STRIPE_SECRET_KEY # sk_test_...
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET # whsec_...
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false

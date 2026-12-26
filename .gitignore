@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-demo/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+*.tsbuildinfo
+frontend/test-results/
+frontend/playwright-report/
+.demo-data/
+.demo-secrets.json

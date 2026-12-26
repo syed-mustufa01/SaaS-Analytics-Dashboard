@@ -1,0 +1,7 @@
+@import '../src/index.css';
+@source '../src';
+
+/* Room for the demo bar below the last line of a page. */
+#root main {
+  padding-bottom: 5.5rem;
+}

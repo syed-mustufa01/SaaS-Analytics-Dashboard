@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tessaly analytics demo</title>
+    <meta name="claude:search" content="Interactive demo of Tessaly, a SaaS analytics dashboard with sample data. Look at revenue, MRR, sales, customers, subscriptions, reports, team, billing and a platform admin panel, and switch between an admin, an analyst, a viewer and a super admin. Everything runs inside the page, and a reload starts it again. Clean white and indigo business app with charts and tables, light and dark." />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- before -->
+    <style>
+      .boot {
+        display: grid;
+        place-content: center;
+        gap: 14px;
+        min-height: 100dvh;
+        font: 600 15px/1.4 system-ui, sans-serif;
+        text-align: center;
+      }
+      .dark .boot {
+        color: #f0f0f8;
+        background: #0c0e1d;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"><div class="boot" role="status">Preparing the Tessaly demo with a year of sample data …</div></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

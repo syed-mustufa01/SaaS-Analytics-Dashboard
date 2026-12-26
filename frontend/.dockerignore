@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-demo
+demo
+.env
+.env.*
+test-results
+playwright-report
+tsconfig.demo.json

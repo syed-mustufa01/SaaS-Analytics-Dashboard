@@ -1,0 +1,25 @@
+{
+  "name": "tessaly",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A multi-tenant SaaS analytics dashboard: sales, revenue, customers, subscriptions, reports and billing.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "demo": "node scripts/demo.mjs",
+    "setup": "node scripts/setup.mjs",
+    "install:all": "npm --prefix backend ci && npm --prefix frontend ci",
+    "dev": "node scripts/dev.mjs",
+    "seed": "npm --prefix backend run seed",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
+    "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
+    "test": "npm --prefix backend test && npm --prefix frontend test",
+    "test:e2e": "npm --prefix frontend run test:e2e",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "build:demo": "npm --prefix frontend run build:demo",
+    "verify": "npm run lint && npm run typecheck && npm test && npm run build"
+  }
+}
